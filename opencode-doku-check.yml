@@ -8,6 +8,17 @@ name: OpenCode – Doku-Prüfung (§6)
 'on':
   pull_request:
     types: [opened, synchronize]
+    paths:
+      - 'agent/**'
+      - 'n8n/**'
+      - 'dashboard/**'
+      - 'docs/**'
+      - 'airtable/**'
+      - '.claude/skills/**'
+      - 'AGENTS.md'
+      - 'SECURITY.md'
+      - 'CHANGELOG.md'
+      - 'website/**'
 
 permissions: {}
 
