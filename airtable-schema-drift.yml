@@ -36,7 +36,6 @@ jobs:
             exit 0
           fi
 
-          # Live-Schema von Airtable holen
           curl -sf --max-time 30 \
             -H "Authorization: Bearer $AIRTABLE_TOKEN" \
             "https://api.airtable.com/v0/meta/bases/$AIRTABLE_BASE_ID/tables" \
@@ -44,71 +43,54 @@ jobs:
 
           echo "Live-Tabellen: $(jq '.tables | length' "$RUNNER_TEMP/live-schema.json")"
 
-          # Vergleich: Python-Skript
-          python3 -I <<'PYEOF' > "$RUNNER_TEMP/bericht.md"
-import json, sys, os
-
-# Live-Schema laden
-with open(os.environ["RUNNER_TEMP"] + "/live-schema.json") as f:
-    live = json.load(f)
-
-# Lokales Schema laden
-schema_path = "airtable/schema.json"
-if not os.path.exists(schema_path):
-    print("⚠️ **airtable/schema.json nicht gefunden.** Drift-Check nicht möglich.")
-    sys.exit(0)
-
-with open(schema_path) as f:
-    lokal = json.load(f)
-
-# Tabellen-Map: Name → Felder
-live_tables = {}
-for t in live.get("tables", []):
-    live_tables[t["name"]] = {f["name"] for f in t.get("fields", [])}
-
-lokal_tables = {}
-if isinstance(lokal, dict) and "tables" in lokal:
-    for t in lokal["tables"]:
-        lokal_tables[t["name"]] = {f["name"] for f in t.get("fields", [])}
-elif isinstance(lokal, list):
-    for t in lokal:
-        lokal_tables[t.get("name", "?")] = {f["name"] for f in t.get("fields", [])}
-
-abweichungen = []
-
-# Neue Tabellen in Airtable
-for name in sorted(set(live_tables) - set(lokal_tables)):
-    abweichungen.append(f"| {name} | *(ganze Tabelle)* | **Neu in Airtable**, fehlt in schema.json |")
-
-# Gelöschte Tabellen
-for name in sorted(set(lokal_tables) - set(live_tables)):
-    abweichungen.append(f"| {name} | *(ganze Tabelle)* | **In schema.json, aber nicht in Airtable** |")
-
-# Feld-Vergleich pro Tabelle
-for name in sorted(set(live_tables) & set(lokal_tables)):
-    neu = live_tables[name] - lokal_tables[name]
-    weg = lokal_tables[name] - live_tables[name]
-    for f in sorted(neu):
-        abweichungen.append(f"| {name} | {f} | **Neues Feld** in Airtable, fehlt in schema.json |")
-    for f in sorted(weg):
-        abweichungen.append(f"| {name} | {f} | **In schema.json**, aber nicht in Airtable |")
-
-print(f"## Airtable-Schema-Drift ({json.dumps(len(abweichungen))} Abweichungen)")
-print()
-if abweichungen:
-    print("| Tabelle | Feld | Problem |")
-    print("|---|---|---|")
-    for a in abweichungen:
-        print(a)
-else:
-    print("✅ **Kein Drift erkannt.** Schema und Airtable sind synchron.")
-    print()
-    print(f"Tabellen geprüft: {len(live_tables)}")
-PYEOF
+          python3 -I - "$RUNNER_TEMP/live-schema.json" "airtable/schema.json" > "$RUNNER_TEMP/bericht.md" <<'PYEOF'
+          import json, sys, os
+          live_path = sys.argv[1]
+          lokal_path = sys.argv[2]
+          with open(live_path) as f:
+              live = json.load(f)
+          if not os.path.exists(lokal_path):
+              print("## Airtable-Schema-Drift")
+              print()
+              print("airtable/schema.json nicht gefunden. Drift-Check nicht moeglich.")
+              sys.exit(0)
+          with open(lokal_path) as f:
+              lokal = json.load(f)
+          live_tables = {}
+          for t in live.get("tables", []):
+              live_tables[t["name"]] = {ff["name"] for ff in t.get("fields", [])}
+          lokal_tables = {}
+          if isinstance(lokal, dict) and "tables" in lokal:
+              for t in lokal["tables"]:
+                  lokal_tables[t["name"]] = {ff["name"] for ff in t.get("fields", [])}
+          elif isinstance(lokal, list):
+              for t in lokal:
+                  lokal_tables[t.get("name", "?")] = {ff["name"] for ff in t.get("fields", [])}
+          abw = []
+          for name in sorted(set(live_tables) - set(lokal_tables)):
+              abw.append(f"| {name} | *(ganze Tabelle)* | **Neu in Airtable** |")
+          for name in sorted(set(lokal_tables) - set(live_tables)):
+              abw.append(f"| {name} | *(ganze Tabelle)* | **Nicht in Airtable** |")
+          for name in sorted(set(live_tables) & set(lokal_tables)):
+              for ff in sorted(live_tables[name] - lokal_tables[name]):
+                  abw.append(f"| {name} | {ff} | **Neues Feld** |")
+              for ff in sorted(lokal_tables[name] - live_tables[name]):
+                  abw.append(f"| {name} | {ff} | **Fehlt in Airtable** |")
+          print(f"## Airtable-Schema-Drift ({len(abw)} Abweichungen)")
+          print()
+          if abw:
+              print("| Tabelle | Feld | Problem |")
+              print("|---|---|---|")
+              for a in abw:
+                  print(a)
+          else:
+              print("Kein Drift. Schema und Airtable sind synchron.")
+              print(f"Tabellen geprueft: {len(live_tables)}")
+          PYEOF
 
           cat "$RUNNER_TEMP/bericht.md"
 
-          if grep -q "Neues Feld\|Neu in Airtable\|nicht in Airtable" "$RUNNER_TEMP/bericht.md"; then
+          if grep -q "Neues Feld\|Neu in Airtable\|Nicht in Airtable\|Fehlt in Airtable" "$RUNNER_TEMP/bericht.md"; then
             echo "DRIFT=true" >> "$GITHUB_ENV"
           fi
 
@@ -123,7 +105,7 @@ PYEOF
             cat "$RUNNER_TEMP/bericht.md"
             echo ""
             echo "---"
-            echo "Bitte \`airtable/schema.md\` und \`airtable/schema.json\` aktualisieren."
+            echo "Bitte airtable/schema.md und airtable/schema.json aktualisieren."
             echo "[Lauf ansehen]($LAUF)"
           } > "$RUNNER_TEMP/issue.md"
           gh issue create \

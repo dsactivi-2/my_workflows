@@ -111,6 +111,10 @@ jobs:
             < "$RUNNER_TEMP/auftrag.md" > "$RUNNER_TEMP/lauf.jsonl"
           jq -rs '(map(select(.type == "text")) | last | .part.text // "FEHLER")' \
             "$RUNNER_TEMP/lauf.jsonl" > "$RUNNER_TEMP/ergebnis.md"
+          [ -s "$RUNNER_TEMP/ergebnis.md" ] || echo "**Fehler:** Kein Ergebnis." > "$RUNNER_TEMP/ergebnis.md"
+          if [ -n "$OPENROUTER_API_KEY" ] && grep -qF -- "$OPENROUTER_API_KEY" "$RUNNER_TEMP/ergebnis.md"; then
+            echo "**Fehler:** API-Schlüssel in der Ausgabe." > "$RUNNER_TEMP/ergebnis.md"
+          fi
 
       - name: Bei Lücken Issue erstellen
         if: env.SKIP != 'true'

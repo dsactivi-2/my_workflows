@@ -26,29 +26,31 @@ jobs:
           grenze=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null \
             || date -u -v-3d +%Y-%m-%dT%H:%M:%SZ)
 
-          gh pr list --state open --json number,title,updatedAt,isDraft,author \
-            --jq ".[] | select(.isDraft == false and .updatedAt < \"$grenze\")" \
-            | jq -r '.number' | while read -r nr; do
+          gh pr list --state open --json number,title,updatedAt,isDraft \
+            --jq ".[] | select(.isDraft == false and .updatedAt < \"$grenze\") | .number" \
+            | while read -r nr; do
 
-            # Prüfen, ob schon ein Stale-Kommentar in den letzten 3 Tagen existiert
-            letzte=$(gh pr view "$nr" --comments --json comments \
-              --jq "[.comments[] | select(.body | contains(\"Stale-PR-Reminder\")) | .createdAt] | max // \"\"")
+            letzte=$(gh api "repos/$GH_REPO/issues/$nr/comments" \
+              --jq '[.[] | select(.body | contains("Stale-PR-Reminder")) | .createdAt] | max // ""')
             if [ -n "$letzte" ] && [ "$letzte" \> "$grenze" ]; then
-              echo "PR #$nr: schon erinnert am $letzte, überspringe."
+              echo "PR #$nr: schon erinnert, ueberspringe."
               continue
             fi
 
-            titel=$(gh pr view "$nr" --json title --jq '.title')
-            echo "PR #$nr ($titel) ist seit >3 Tagen ohne Aktivität."
-            gh pr comment "$nr" --body "## Stale-PR-Reminder
+            {
+              echo "## Stale-PR-Reminder"
+              echo ""
+              echo "Dieser PR ist seit mehr als **3 Tagen** ohne Aktivitaet."
+              echo ""
+              echo "Bitte pruefen:"
+              echo "- Kann er gemergt werden?"
+              echo "- Wartet er auf ein Review oder eine Entscheidung?"
+              echo "- Soll er geschlossen werden?"
+              echo ""
+              echo "---"
+              echo "*Automatischer Reminder.*"
+            } > "$RUNNER_TEMP/stale-body.md"
 
-Dieser PR ist seit mehr als **3 Tagen** ohne Aktivität.
-
-Bitte prüfen:
-- Kann er gemergt werden?
-- Wartet er auf ein Review oder eine Entscheidung?
-- Soll er geschlossen werden?
-
----
-*Automatischer Reminder. Letzte Aktivität: vor >3 Tagen.*"
+            echo "PR #$nr ist seit >3 Tagen ohne Aktivitaet."
+            gh pr comment "$nr" --body-file "$RUNNER_TEMP/stale-body.md"
           done
