@@ -5,64 +5,75 @@ Wiederverwendbare GitHub-Actions-Workflows für dsactivi-2-Repositories.
 ## Voraussetzungen
 
 - Secret `OPEN_ROUTER_API_KEY` (OpenRouter-API-Schlüssel) im Ziel-Repo
-- Eine `AGENTS.md` im Repo-Root (für Review und Doku-Prüfung)
+- Eine `AGENTS.md` im Repo-Root (für Review, Doku-Prüfung, Prompt-Review)
 
 ## Einbinden
 
 Die gewünschte `.yml`-Datei in das Ziel-Repo unter `.github/workflows/` kopieren und auf `main` mergen. Die Workflows starten dann automatisch.
 
-## Workflows
+---
 
-### opencode-review.yml – PR-Review
+## PR-Workflows (bei jedem Pull Request)
 
-Automatischer Code-Review per OpenCode. Prüft jeden PR gegen die AGENTS.md-Regeln.
+| Workflow | Datei | Trigger | Was er macht |
+|---|---|---|---|
+| **PR-Review** | `opencode-review.yml` | PR open + Push | Prüft Code gegen AGENTS.md → ✅/⚠️/❌ |
+| **PR-Zusammenfassung** | `opencode-pr-summary.yml` | PR open | Fasst PR in Deutsch zusammen |
+| **Doku-Prüfung (§6)** | `opencode-doku-check.yml` | PR open + Push | Prüft §6-Tabelle: fehlende Doku erkennen |
+| **Prompt-Review** | `opencode-prompt-review.yml` | Nur Prompt-Dateien | Gesprächsstil, KI-Offenlegung, §5-Leitplanken |
+| **Prompt-Längen-Monitor** | `prompt-length-monitor.yml` | Nur Prompt-Dateien | Token-Zahl berechnen, warnen ab 4000/8000 Token |
+| **Tool-Vertrag-Prüfung** | `opencode-tool-contract-check.yml` | Nur Tools/Verträge | Code und docs/contracts/ abgleichen |
+| **Test-Coverage** | `test-coverage-comment.yml` | Nur agent/ | pytest mit Coverage als Kommentar |
+| **Dashboard-Preview** | `dashboard-preview.yml` | Nur dashboard/ | Build + Cloudflare-Preview |
+| **Commit-Message-Lint** | `commit-message-lint.yml` | PR open + Push | Conventional Commits prüfen |
 
-| Eigenschaft | Wert |
-|---|---|
-| Auslöser | PR geöffnet oder neuer Push |
-| Modell | DeepSeek V4.1 Flash (via OpenRouter) |
-| Prüft auf | §5 Leitplanken, §6 Doku, §7 Secrets, Sicherheit, Logik |
-| Ergebnis | ✅ Kann gemergt werden / ⚠️ Kleinigkeiten / ❌ Blockiert |
-| Ausgabe | PR-Kommentar |
+## Post-Merge-Workflows (nach Merge auf main)
 
-### opencode-pr-summary.yml – PR-Zusammenfassung
+| Workflow | Datei | Was er macht |
+|---|---|---|
+| **CHANGELOG-Generator** | `changelog-generator.yml` | CHANGELOG-Eintrag → Follow-up-PR |
+| **Post-Merge-Doku** | `opencode-post-merge-doku.yml` | Doku-Lücken → Issue mit prio:p1 + Jetzt dran |
 
-Fasst jeden neuen PR in verständlichem Deutsch zusammen.
+## Issue-Workflows
 
-| Eigenschaft | Wert |
-|---|---|
-| Auslöser | PR geöffnet |
-| Modell | DeepSeek V4.1 Flash |
-| Liefert | Was ändert sich, betroffene Bereiche, Risiken, nächster Schritt |
-| Ausgabe | PR-Kommentar |
+| Workflow | Datei | Trigger | Was er macht |
+|---|---|---|---|
+| **Issue-Triage** | `opencode-issue-triage.yml` | Issue open (Owner) | Labels vorschlagen |
+| **Label-Auto-Apply** | `label-auto-apply.yml` | Kommentar „bestätige" | Labels automatisch setzen |
+| **Issue-Decomposer** | `opencode-issue-decompose.yml` | Kommentar „/zerlegen" | Großes Issue in Teilaufgaben zerlegen |
 
-### opencode-doku-check.yml – Doku-Prüfung (§6)
+## Cron-Workflows (zeitgesteuert)
 
-Prüft bei jedem PR, ob die Doku-Pflichten aus AGENTS.md §6 eingehalten werden.
+| Workflow | Datei | Zeitplan | Was er macht |
+|---|---|---|---|
+| **Stale-PR-Reminder** | `stale-pr-reminder.yml` | Täglich 08:00 UTC | PRs >3 Tage ohne Aktivität erinnern |
+| **Backlog-Status-Report** | `backlog-status-report.yml` | Montag 07:00 UTC | Wöchentliche Backlog-Übersicht |
+| **n8n-Quelltext-Drift** | `n8n-drift-check.yml` | Täglich 06:00 UTC | Code vs. n8n-Live-Stand vergleichen |
+| **Airtable-Schema-Drift** | `airtable-schema-drift.yml` | Montag 06:30 UTC | Schema vs. Airtable-Base vergleichen |
+| **Branch-Cleanup** | `branch-cleanup.yml` | Sonntag 03:00 UTC | Gemergerte Branches >7 Tage löschen |
 
-| Eigenschaft | Wert |
-|---|---|
-| Auslöser | PR geöffnet oder neuer Push |
-| Modell | DeepSeek V4.1 Flash |
-| Prüft | §6-Tabelle: „Wenn X geändert, auch Y aktualisieren" |
-| Ergebnis | ✅ Doku vollständig / ⚠️ Ausnahmen begründet / ❌ Doku fehlt |
-| Ausgabe | PR-Kommentar |
+---
 
-### opencode-issue-triage.yml – Issue-Triage
+## Konfiguration
 
-Schlägt passende Labels für jedes neue Issue vor.
-
-| Eigenschaft | Wert |
-|---|---|
-| Auslöser | Issue geöffnet (nur Owner) |
-| Modell | DeepSeek V4.1 Flash |
-| Schlägt vor | area, type, prio, owner, stage, Backlog-Stufe, blocked |
-| Ausgabe | Issue-Kommentar mit Tabelle, Owner bestätigt oder korrigiert |
+| Variable/Secret | Wo | Wofür |
+|---|---|---|
+| `OPEN_ROUTER_API_KEY` | Secret | Alle OpenCode-Workflows |
+| `CLOUDFLARE_API_TOKEN` | Secret | Dashboard-Preview (optional) |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | Dashboard-Preview (optional) |
+| `N8N_API_KEY` | Secret | n8n-Drift-Check (optional) |
+| `N8N_BASE_URL` | Variable | n8n-Drift-Check (z. B. https://n8n.activi.io) |
+| `AIRTABLE_TOKEN` | Secret | Airtable-Schema-Drift (optional) |
+| `AIRTABLE_BASE_ID` | Variable | Airtable-Schema-Drift |
+| `BACKLOG_REPORT_ISSUE` | Variable | Issue-Nr. für wöchentlichen Bericht (0 = neues Issue) |
 
 ## Sicherheit
 
-- Kein Workflow hat Schreibzugriff auf Code (nur `contents: read`)
-- API-Key-Leak-Schutz: jede Ausgabe wird vor dem Posten geprüft
+- Kein OpenCode-Workflow hat Schreibzugriff auf Code (Read-only-Config)
+- API-Key-Leak-Schutz in jeder Ausgabe
 - Draft-PRs und Fork-PRs werden übersprungen
 - Diff-Größe auf 80–100 KB begrenzt
-- Kommentar-Größe auf 60.000 Zeichen begrenzt (GitHub-Limit: 65.536)
+- Post-Merge-Workflows öffnen PRs/Issues, nie Direktpush
+- Branch-Cleanup schützt main und Branches mit offenen PRs
+- Drift-Checks erstellen nur Issues, ändern nichts
+- Label-Auto-Apply und Issue-Decomposer reagieren nur auf den Owner
