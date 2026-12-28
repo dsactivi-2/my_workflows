@@ -141,4 +141,4 @@ jobs:
           gh issue create \
             --title "docs: Doku-Lücken nach Merge ${SHA:0:8}" \
             --body-file "$RUNNER_TEMP/issue.md" \
-            --label "type:docs,area:docs"
+            --label "type:docs,area:docs,prio:p1,Jetzt dran"
