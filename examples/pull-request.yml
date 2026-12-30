@@ -5,6 +5,6 @@ permissions:
   models: read
 jobs:
   check:
-    uses: dsactivi-2/my_workflows/.github/workflows/pr.yml@53d87b0e42c149c6f9a21a63eda29a6f5426878c
+    uses: dsactivi-2/my_workflows/.github/workflows/pr.yml@028b647a883da1ab480eca9ae9eb7a2787effd39
     with:
       review-model: ${{ vars.PR_REVIEW_MODEL }}
