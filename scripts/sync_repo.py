@@ -63,7 +63,7 @@ def main():
         outputs[p] = section(p, entries)
     for codex, path in [(True, ".agents/plugins/marketplace.json"), (False, ".claude-plugin/marketplace.json")]:
         p = Path(path)
-        if not p.is_file():
+        if not p.is_file() or p.with_name("inventory.enabled") not in files:
             continue
         if p.resolve() != Path.cwd() / p:
             raise ValueError(f"Unsicherer Katalogpfad: {p}")
@@ -72,12 +72,23 @@ def main():
         plugins = []
         for manifest in manifests:
             plugin = manifest.parents[1]
+            if plugin / ".codex-plugin/inventory.enabled" not in files:
+                if plugin.name in existing:
+                    plugins.append(existing[plugin.name])
+                continue
             item = existing.get(plugin.name, {}).copy()
             item.update(name=plugin.name, source={"source": "local", "path": f"./{plugin}"} if codex else f"./{plugin}")
             if codex:
                 item.setdefault("policy", {"installation": "AVAILABLE", "authentication": "ON_INSTALL"})
                 item.setdefault("category", "Developer Tools")
             plugins.append(item)
+        for item in existing.values():
+            source = item.get("source")
+            local = source.get("path") if isinstance(source, dict) and source.get("source") == "local" else source
+            if local != "./plugins/" + item["name"]:
+                if any(entry["name"] == item["name"] for entry in plugins):
+                    raise ValueError(f"Namenskonflikt mit bestehendem Katalogeintrag: {item['name']}")
+                plugins.append(item)
         catalog["plugins"] = plugins
         outputs[p] = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     dirty = [p for p, value in outputs.items() if not p.exists() or p.read_text() != value]
