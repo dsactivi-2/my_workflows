@@ -34,3 +34,9 @@ Die PR-Jobs schreiben ausschließlich auf dem temporären Runner. Eine generiert
 ### Inhaltliches Review im PR aktivieren
 
 Im Projekt die Actions-Variable `PR_REVIEW_MODEL` auf eine für den Account freigeschaltete Modell-ID aus GitHub Models setzen. Die Vorlage übergibt sie an [model_review.py](agents/review/model_review.py). Mit dieser Option geht der PR-Diff an die GitHub-Models-Inferenz. Das Modell benötigt JSON-Antworten, der aufrufende Workflow die Berechtigung `models: read`. Befunde erscheinen in der Job-Zusammenfassung und lassen die Prüfung fehlschlagen. Fehler des Dienstes und zu große Diffs werden als Fehler gemeldet. Ohne Modell-ID läuft ausschließlich das statische Review. Für Projekte mit anderer Freigabe zur Codeverarbeitung stattdessen das separate Codex-Review oder GitHub-Reviews verwenden.
+
+## Lokale Prüfwerkzeuge
+
+| Werkzeug | Anleitung |
+|---|---|
+| Hub-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |

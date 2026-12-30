@@ -1,0 +1,20 @@
+{
+  "name": "ds-workflows-catalog",
+  "interface": {
+    "displayName": "ds-workflows"
+  },
+  "plugins": [
+    {
+      "name": "ds-workflows",
+      "source": {
+        "source": "local",
+        "path": "./plugins/ds-workflows"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

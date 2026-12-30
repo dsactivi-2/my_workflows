@@ -1,0 +1,33 @@
+name: Projektprüfung
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Hub-Kompatibilität
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: bash plugins/ds-workflows/scripts/check.sh
+      - name: Geprüften Hauptbranch archivieren
+        if: github.event_name == 'push'
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/source-$GITHUB_SHA.zip" "$GITHUB_SHA" -- . ':(exclude)downloads'
+          cd "$RUNNER_TEMP"
+          sha256sum "source-$GITHUB_SHA.zip" > "source-$GITHUB_SHA.sha256"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: source-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/source-${{ github.sha }}.*
+          if-no-files-found: error
