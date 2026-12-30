@@ -15,6 +15,13 @@ class Inventory(unittest.TestCase):
                 shutil.copytree(source / name, root / name)
             for name in ("AGENTS.md", "CLAUDE.md"):
                 (root / name).write_text("Eigene Anweisung\n")
+            live = root / "voice/agents/CLAUDE.md"
+            live.parent.mkdir(parents=True)
+            live.write_text("Produktionsanweisung")
+            (root / "README.md").write_text("Eigene Übersicht")
+            (root / "policies").mkdir()
+            policy = root / "policies/betrieb.md"
+            policy.write_text("Fachliche Regel")
             git = ["git", "-C", temp]
             subprocess.run([*git, "init", "-q"], check=True)
             tool = root / "neu.sh"
@@ -29,6 +36,9 @@ class Inventory(unittest.TestCase):
             docs = [root / "AGENTS.md", root / "CLAUDE.md", *root.glob("plugins/*/skills/*/SKILL.md")]
             for page in docs:
                 self.assertIn("neu.sh", page.read_text())
+            for page in [root / "README.md", policy, *root.glob("plugins/*/agents/*.md")]:
+                self.assertIn("neu.sh", page.read_text())
+            self.assertEqual(live.read_text(), "Produktionsanweisung")
             self.assertTrue(docs[0].read_text().startswith("Eigene Anweisung\n"))
             tool.unlink()
             self.assertEqual(run().returncode, 0)

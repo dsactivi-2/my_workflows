@@ -27,23 +27,35 @@ def main():
     parser.add_argument("--check", action="store_true", help="Änderungen nur melden")
     args = parser.parse_args()
     files = sorted(Path(s) for s in subprocess.check_output(
-        ["git", "ls-files", "-z"]).decode().split("\0") if s and Path(s).is_file())
+        ["git", "ls-files", "-z"]).decode().split("\0") if s and Path(s).is_file() and not Path(s).is_symlink())
     entries = [f"- `{p}`" for p in files if p.suffix in {".sh", ".py", ".js", ".yml", ".yaml"}
                or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}
                or (p.parts[0] == "plugins" and p.suffix == ".md" and {"agents", "knowledge"} & set(p.parts))]
-    targets = {Path("AGENTS.md"), Path("CLAUDE.md")}
+    def policy(p):
+        return p.suffix.lower() == ".md" and (
+            p.stem.lower() in {"policy", "policies", "security"} or "policies" in p.parts)
+    targets = {p for p in files if len(p.parts) == 1 and (p.name in {"README.md", "AGENTS.md", "CLAUDE.md"} or policy(p))}
+    targets.update(p for p in files if p.parts[0] == "policies" and policy(p))
+    entries.extend(f"- `{p}`" for p in files if policy(p))
     outputs = {}
     manifests = [p for p in files if p.match("plugins/*/.codex-plugin/plugin.json")]
     for p in manifests:
-        meta = json.loads(p.read_text())
         plugin = p.parents[1]
+        if plugin / ".codex-plugin/inventory.enabled" not in files:
+            continue
+        meta = json.loads(p.read_text())
         if meta["name"] != plugin.name:
             raise ValueError(f"Name und Plugin-Verzeichnis weichen ab: {p}")
         skills = [s for s in files if s.is_relative_to(plugin / "skills") and s.name == "SKILL.md"]
         if not skills:
             raise ValueError(f"Kein SKILL.md in {plugin}")
         targets.update(skills)
+        targets.update(s for s in files if s.is_relative_to(plugin) and
+                       (s.name in {"README.md", "AGENTS.md", "CLAUDE.md"} or policy(s)
+                        or (s.parent == plugin / "agents" and s.suffix == ".md")))
         mirror = plugin / ".claude-plugin/plugin.json"
+        if mirror.resolve() != Path.cwd() / mirror:
+            raise ValueError(f"Unsicheres Plugin-Ziel: {mirror}")
         payload = json.loads(mirror.read_text()) if mirror.exists() else {}
         payload.update({key: meta[key] for key in ("name", "description", "version")})
         outputs[mirror] = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
@@ -51,6 +63,10 @@ def main():
         outputs[p] = section(p, entries)
     for codex, path in [(True, ".agents/plugins/marketplace.json"), (False, ".claude-plugin/marketplace.json")]:
         p = Path(path)
+        if not p.is_file():
+            continue
+        if p.resolve() != Path.cwd() / p:
+            raise ValueError(f"Unsicherer Katalogpfad: {p}")
         catalog = json.loads(p.read_text())
         existing = {item["name"]: item for item in catalog["plugins"]}
         plugins = []
