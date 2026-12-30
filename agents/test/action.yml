@@ -1,0 +1,13 @@
+name: test
+description: Führt die Rolle test im Arbeitsverzeichnis des Projekts aus.
+inputs:
+  command:
+    description: Eingabe für TEST_COMMAND
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        TEST_COMMAND: ${{ inputs.command }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"

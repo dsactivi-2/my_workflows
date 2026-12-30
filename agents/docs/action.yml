@@ -1,0 +1,24 @@
+name: docs
+description: Führt die Rolle docs im Arbeitsverzeichnis des Projekts aus.
+inputs:
+  base:
+    description: Eingabe für BASE
+    required: true
+  command:
+    description: Eingabe für DOCS_COMMAND
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        BASE: ${{ inputs.base }}
+        DOCS_COMMAND: ${{ inputs.command }}
+      run: bash "$GITHUB_ACTION_PATH/run.sh"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: dokumentationsvergleich
+        path: |
+          ${{ runner.temp }}/PR-Dokumentation.patch
+          ${{ runner.temp }}/Generierte-Dokumentation.patch

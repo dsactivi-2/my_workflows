@@ -1,0 +1,53 @@
+name: Gemeinsame PR-Prüfung
+on:
+  workflow_call:
+    inputs:
+      review-model:
+        type: string
+        default: ''
+      setup-command:
+        type: string
+        default: ''
+      test-command:
+        type: string
+        required: true
+      docs-command:
+        type: string
+        default: ''
+permissions:
+  contents: read
+  models: read
+jobs:
+  verify:
+    name: Review, Tests und Dokumentation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: PR-Basis prüfen
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git cat-file -e "$BASE^{commit}"
+      - name: Statisches Code- und Workflow-Review
+        uses: dsactivi-2/my_workflows/agents/review@hub-v1
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          model: ${{ inputs.review-model }}
+          token: ${{ github.token }}
+      - name: Projekt vorbereiten
+        if: inputs.setup-command != ''
+        shell: bash
+        run: ${{ inputs.setup-command }}
+      - name: Projekttests
+        uses: dsactivi-2/my_workflows/agents/test@hub-v1
+        with:
+          command: ${{ inputs.test-command }}
+      - name: Dokumentationsänderungen anzeigen
+        if: ${{ !cancelled() }}
+        uses: dsactivi-2/my_workflows/agents/docs@hub-v1
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          command: ${{ inputs.docs-command }}

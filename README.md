@@ -81,3 +81,7 @@ Die gewünschte `.yml`-Datei in das Ziel-Repo unter `.github/workflows/` kopiere
 ## Repo-Wizard
 
 Der Ordner [repo-kit](repo-kit) enthält die versionierten Vorlagen für den Repo-Wizard aus DS-Scripts. Der Projektcheck läuft bei jedem PR und bei Änderungen an main. Der Fehlerworkflow bearbeitet eigene PRs anhand ihrer geprüften Commit-ID. Mit PR_REPAIR_TOKEN kann er Python-Formatierung reparieren. Sonst startet er fehlgeschlagene Jobs einmal neu. PR_FAILURE_POLICY steuert, ob er nach erneutem Fehler kommentiert oder zusätzlich schließt.
+
+## Agenten-Hub und Übergabe
+
+Das [Inventar](HUB.md) beschreibt Triage, Coding, Review, Tests und Dokumentation. Die [Aufrufvorlage](examples/pull-request.yml) bindet den gemeinsamen PR-Workflow in einem Zielrepository ein. Die Einzelvorlagen im Hauptverzeichnis und die Repo-Wizard-Vorlagen unter repo-kit bleiben separat verwendbar. Die Wizards, ZIP-Pakete und die Übergabenotiz liegen in [DS-Scripts](https://github.com/dsactivi-2/DS-Scripts/blob/main/docs/wizard-status.md).
