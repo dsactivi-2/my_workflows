@@ -35,3 +35,26 @@ class Recovery(unittest.TestCase):
 
     def test_new_head_is_left_alone(self):
         self.assertEqual(len(self.requests(2,"repair-close","new")),1)
+
+class FormatRepair(unittest.TestCase):
+    def test_commit_uses_checked_revision_and_excludes_workflows(self):
+        import base64
+        repo = "owner/example"
+        run = dict(id=1, event="pull_request",conclusion="failure",run_attempt=1,
+                   head_repository={"full_name":repo},head_sha="abc",pull_requests=[{"number":2}])
+        pr = dict(state="open",base={"ref":"main"},head={"repo":{"full_name":repo},"sha":"abc","ref":"feature"},
+                  changed_files=2,number=2)
+        files = [{"filename":n,"status":"modified"} for n in (".github/internal.py","app.py")]
+        blob = dict(type="file",size=4,encoding="base64",content=base64.b64encode(b"x=1\n").decode())
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"event"
+            path.write_text(json.dumps({"workflow_run":run}))
+            with patch.dict("os.environ",{"GITHUB_EVENT_PATH":str(path),"GITHUB_REPOSITORY":repo,
+                         "RUFF":"ruff","PR_REPAIR_TOKEN":"mock","FAILURE_POLICY":"repair-close"}), patch.object(
+                    recovery,"api",side_effect=[pr,files,blob,{}]) as calls, patch.object(recovery.subprocess,"run") as fmt:
+                fmt.return_value.returncode=0
+                fmt.return_value.stdout=b"x = 1\n"
+                recovery.main()
+                data=calls.call_args.args[1]["variables"]["input"]
+                self.assertEqual(data["expectedHeadOid"],"abc")
+                self.assertEqual([f["path"] for f in data["fileChanges"]["additions"]],["app.py"])
