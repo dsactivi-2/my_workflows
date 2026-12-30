@@ -23,7 +23,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: git cat-file -e "$BASE^{commit}"
       - name: Statisches Code- und Workflow-Review
-        uses: dsactivi-2/my_workflows/agents/review@48acb0174cb9e4526ad01b9d70be794f8a468c92
+        uses: dsactivi-2/my_workflows/agents/review@94da86a4142644ce2307c4f56a0e4240912d9f18
         with:
           base: ${{ github.event.pull_request.base.sha }}
           model: ${{ inputs.review-model }}
@@ -32,12 +32,12 @@ jobs:
         shell: bash
         run: if [[ -f ci/setup.sh ]]; then bash ci/setup.sh; fi
       - name: Projekttests
-        uses: dsactivi-2/my_workflows/agents/test@48acb0174cb9e4526ad01b9d70be794f8a468c92
+        uses: dsactivi-2/my_workflows/agents/test@94da86a4142644ce2307c4f56a0e4240912d9f18
         with:
           command: bash ci/test.sh
       - name: Dokumentationsänderungen anzeigen
         if: ${{ !cancelled() }}
-        uses: dsactivi-2/my_workflows/agents/docs@48acb0174cb9e4526ad01b9d70be794f8a468c92
+        uses: dsactivi-2/my_workflows/agents/docs@94da86a4142644ce2307c4f56a0e4240912d9f18
         with:
           base: ${{ github.event.pull_request.base.sha }}
           command: if [[ -f ci/docs.sh ]]; then bash ci/docs.sh; fi
