@@ -1,0 +1,33 @@
+name: PR nach Fehler behandeln
+on:
+  workflow_run:
+    workflows: [Projektprüfung]
+    types: [completed]
+permissions: {}
+concurrency:
+  group: recovery-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+jobs:
+  handle:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: write
+      pull-requests: write
+    steps:
+      # Trusted workflow revision, never execute code from the failing PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/formatter"
+          "$RUNNER_TEMP/formatter/bin/pip" install 'ruff==0.17.8'
+      - run: python3 .github/automation/recover_pr.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_REPAIR_TOKEN: ${{ secrets.PR_REPAIR_TOKEN }}
+          FAILURE_POLICY: ${{ vars.PR_FAILURE_POLICY }}
+          RUFF: ${{ runner.temp }}/formatter/bin/ruff
