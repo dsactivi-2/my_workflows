@@ -29,7 +29,8 @@ def main():
     files = sorted(Path(s) for s in subprocess.check_output(
         ["git", "ls-files", "-z"]).decode().split("\0") if s and Path(s).is_file())
     entries = [f"- `{p}`" for p in files if p.suffix in {".sh", ".py", ".js", ".yml", ".yaml"}
-               or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}]
+               or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}
+               or (p.parts[0] == "plugins" and p.suffix == ".md" and {"agents", "knowledge"} & set(p.parts))]
     targets = {Path("AGENTS.md"), Path("CLAUDE.md")}
     outputs = {}
     manifests = [p for p in files if p.match("plugins/*/.codex-plugin/plugin.json")]

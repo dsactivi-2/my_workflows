@@ -31,11 +31,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NR: ${{ github.event.pull_request.number }}
           LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
 
-          git fetch --quiet origin "${{ github.event.pull_request.base.ref }}"
-          commits=$(git log --format="%h %s" "origin/${{ github.event.pull_request.base.ref }}..HEAD")
+          git cat-file -e "$BASE_SHA^{commit}"
+          commits=$(git log --format="%h %s" "$BASE_SHA..HEAD")
 
           if [ -z "$commits" ]; then
             echo "Keine Commits gefunden."

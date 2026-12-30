@@ -1,6 +1,6 @@
 {
   "name": "ds-workflows",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Agenteninventar, Shell-Befehle und PR-Reparatur prüfen.",
   "skills": "./skills/"
 }

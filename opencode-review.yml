@@ -33,10 +33,12 @@ jobs:
           persist-credentials: false
 
       - name: Diff gegen main erstellen
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git fetch --quiet origin "${{ github.event.pull_request.base.ref }}"
-          git diff "origin/${{ github.event.pull_request.base.ref }}...HEAD" > "$RUNNER_TEMP/diff.patch"
+          git cat-file -e "$BASE_SHA^{commit}"
+          git diff "$BASE_SHA...HEAD" > "$RUNNER_TEMP/diff.patch"
           echo "Diff-Größe: $(wc -c < "$RUNNER_TEMP/diff.patch") Bytes"
           if [ ! -s "$RUNNER_TEMP/diff.patch" ]; then
             echo "Leerer Diff, kein Review nötig."

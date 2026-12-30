@@ -1,0 +1,37 @@
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+class Inventory(unittest.TestCase):
+    def test_add_remove_and_preserve_instructions(self):
+        source = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            for name in ("plugins", ".agents", ".claude-plugin"):
+                shutil.copytree(source / name, root / name)
+            for name in ("AGENTS.md", "CLAUDE.md"):
+                (root / name).write_text("Eigene Anweisung\n")
+            git = ["git", "-C", temp]
+            subprocess.run([*git, "init", "-q"], check=True)
+            tool = root / "neu.sh"
+            tool.write_text("echo fertig\n")
+            subprocess.run([*git, "add", "."], check=True)
+            cmd = [sys.executable, source / "scripts/sync_repo.py"]
+            def run(*args):
+                return subprocess.run([*cmd, *args], cwd=root, capture_output=True, text=True)
+            self.assertEqual(run("--check").returncode, 1)
+            self.assertEqual(run().returncode, 0)
+            self.assertEqual(run("--check").returncode, 0)
+            docs = [root / "AGENTS.md", root / "CLAUDE.md", *root.glob("plugins/*/skills/*/SKILL.md")]
+            for page in docs:
+                self.assertIn("neu.sh", page.read_text())
+            self.assertTrue(docs[0].read_text().startswith("Eigene Anweisung\n"))
+            tool.unlink()
+            self.assertEqual(run().returncode, 0)
+            self.assertNotIn("neu.sh", docs[0].read_text())
+            docs[0].write_text("<!-- repo-inventar:start -->")
+            self.assertNotEqual(run().returncode, 0)

@@ -46,8 +46,11 @@ In der Projektwurzel `bash plugins/ds-workflows/scripts/check.sh` ausführen. Be
 - `repo-kit/pr-recovery.yml`
 - `repo-kit/project-check.yml`
 - `repo-kit/recover_pr.py`
+- `scripts/requirements.txt`
 - `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
 - `stale-pr-reminder.yml`
 - `test-coverage-comment.yml`
+- `tests/test_inventory.py`
 - `tests/test_pr_recovery.py`
 <!-- repo-inventar:ende -->
