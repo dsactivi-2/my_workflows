@@ -1,0 +1,30 @@
+name: Agenteninventar nachführen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: repo-inventar-main
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 scripts/sync_repo.py
+      - uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c # v7
+        with:
+          base: main
+          branch: automation/agenteninventar
+          title: 'docs: Agenteninventar aktualisieren'
+          commit-message: 'docs: Agenteninventar aktualisieren'
+          body: 'Automatischer Abgleich der Agentenanleitungen, Skills und lokalen Plugin-Kataloge mit dem eingecheckten Quellstand.'
+          delete-branch: true

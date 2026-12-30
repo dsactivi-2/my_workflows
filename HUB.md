@@ -16,8 +16,8 @@ Triage und Coding sind separat ausführbare Werkzeuge. Die Label-Freigabe erfolg
 
 ## Aktivierung
 
-1. Der Hub liegt im Repository `dsactivi-2/my_workflows`. Die Aufrufvorlage verwendet den Tag `hub-v1`. Bei privater Sichtbarkeit unter Actions → General den Zugriff für die gewünschten Repositorys erlauben.
-2. [Beispielworkflow](examples/pull-request.yml) in jedem gewünschten Repository unter `.github/workflows/pull-request.yml` aufnehmen. Die Befehle an Sprache, Toolversionen und Projekt anpassen. Für Node etwa `npm ci` und `npm test`. Die Markdown-Vorschau funktioniert auch ohne Generator. Andere Projektsprachen brauchen ihre eigenen statischen Prüfungen und Tests.
+1. Der Hub liegt im Repository `dsactivi-2/my_workflows`. Die Aufrufvorlage verwendet eine feste Commit-ID. Bei privater Sichtbarkeit unter Actions → General den Zugriff für die gewünschten Repositorys erlauben.
+2. [Beispielworkflow](examples/pull-request.yml) in jedem gewünschten Repository unter `.github/workflows/pull-request.yml` aufnehmen. Die Projektbefehle in `ci/test.sh` (Pflicht), `ci/setup.sh` und `ci/docs.sh` (optional) eintragen. Für Node etwa `npm ci` und `npm test`. Die Markdown-Vorschau funktioniert auch ohne Generator. Andere Projektsprachen brauchen ihre eigenen statischen Prüfungen und Tests.
 3. Nach einem erfolgreichen Probelauf in den Regeln für den Hauptbranch den tatsächlich angezeigten Check „Review, Tests und Dokumentation“ als Pflichtcheck wählen. Bestehende Sicherheitsprüfungen beibehalten. Ein zentraler Workflow startet erst, wenn ein Projekt ihn aufruft.
 4. Für inhaltliches Review vor jedem Merge optional automatische Copilot-Reviews konfigurieren, sofern im Konto verfügbar, oder einen gesonderten Review-Dienst mit eigenen Rechten einrichten.
 
@@ -40,3 +40,5 @@ Im Projekt die Actions-Variable `PR_REVIEW_MODEL` auf eine für den Account frei
 | Werkzeug | Anleitung |
 |---|---|
 | Hub-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |
+
+[Automatischer Inventarabgleich](docs/sync-repo.md)
