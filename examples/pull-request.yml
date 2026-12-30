@@ -5,10 +5,6 @@ permissions:
   models: read
 jobs:
   check:
-    uses: dsactivi-2/my_workflows/.github/workflows/pr.yml@hub-v1
+    uses: dsactivi-2/my_workflows/.github/workflows/pr.yml@53d87b0e42c149c6f9a21a63eda29a6f5426878c
     with:
       review-model: ${{ vars.PR_REVIEW_MODEL }}
-      setup-command: python3 -m pip install -r requirements.txt
-      test-command: python3 -m unittest discover -s tests -v
-      # Optional: projektbezogener Generator, der Markdown ins Repository schreibt.
-      # docs-command: python3 scripts/sync_docs.py
