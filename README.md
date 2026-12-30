@@ -77,3 +77,7 @@ Die gewünschte `.yml`-Datei in das Ziel-Repo unter `.github/workflows/` kopiere
 - Branch-Cleanup schützt main und Branches mit offenen PRs
 - Drift-Checks erstellen nur Issues, ändern nichts
 - Label-Auto-Apply und Issue-Decomposer reagieren nur auf den Owner
+
+## Repo-Wizard
+
+Der Ordner [repo-kit](repo-kit) enthält die versionierten Vorlagen für den Repo-Wizard aus DS-Scripts. Der Projektcheck läuft bei jedem PR und bei Änderungen an main. Der Fehlerworkflow bearbeitet eigene PRs anhand ihrer geprüften Commit-ID. Mit PR_REPAIR_TOKEN kann er Python-Formatierung reparieren. Sonst startet er fehlgeschlagene Jobs einmal neu. PR_FAILURE_POLICY steuert, ob er nach erneutem Fehler kommentiert oder zusätzlich schließt.

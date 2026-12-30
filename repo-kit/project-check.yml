@@ -1,0 +1,28 @@
+name: Projektprüfung
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    name: Projektprüfung bestanden
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Python-Format für geänderte Dateien
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/formatter"
+          "$RUNNER_TEMP/formatter/bin/pip" install 'ruff==0.17.8'
+          git diff --name-only -z --diff-filter=ACMR "$BASE" HEAD -- '*.py' |
+            xargs -0 -r "$RUNNER_TEMP/formatter/bin/ruff" format --isolated --target-version py313 --check --
+      - name: Projekttest
+        run: bash -eu -o pipefail .github/project-test.sh
