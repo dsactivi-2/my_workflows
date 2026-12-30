@@ -38,7 +38,7 @@ def main():
     targets.update(p for p in files if p.parts[0] == "policies" and policy(p))
     entries.extend(f"- `{p}`" for p in files if policy(p))
     outputs = {}
-    manifests = [p for p in files if p.match("plugins/*/.codex-plugin/plugin.json")]
+    manifests = [p for p in files if len(p.parts) == 4 and p.parts[0] == "plugins" and p.parts[2:] == (".codex-plugin", "plugin.json")]
     for p in manifests:
         plugin = p.parents[1]
         if plugin / ".codex-plugin/inventory.enabled" not in files:

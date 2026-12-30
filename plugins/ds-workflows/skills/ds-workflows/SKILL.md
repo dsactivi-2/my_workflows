@@ -51,6 +51,7 @@ In der Projektwurzel `bash plugins/ds-workflows/scripts/check.sh` ausführen. Be
 - `scripts/validate_automation.py`
 - `stale-pr-reminder.yml`
 - `test-coverage-comment.yml`
+- `tests/test_coder_publication.py`
 - `tests/test_inventory.py`
 - `tests/test_pr_recovery.py`
 <!-- repo-inventar:ende -->

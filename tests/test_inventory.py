@@ -22,6 +22,9 @@ class Inventory(unittest.TestCase):
             (root / "policies").mkdir()
             policy = root / "policies/betrieb.md"
             policy.write_text("Fachliche Regel")
+            # A copied plugin may reuse a real plugin name and manifest layout.
+            copied = root / "examples/plugins"
+            shutil.copytree(root / "plugins", copied)
             git = ["git", "-C", temp]
             subprocess.run([*git, "init", "-q"], check=True)
             tool = root / "neu.sh"
@@ -38,6 +41,9 @@ class Inventory(unittest.TestCase):
                 self.assertIn("neu.sh", page.read_text())
             for page in [root / "README.md", policy, *root.glob("plugins/*/agents/*.md")]:
                 self.assertIn("neu.sh", page.read_text())
+            for nested_skill in copied.glob("*/skills/*/SKILL.md"):
+                self.assertNotIn("neu.sh", nested_skill.read_text())
+            self.assertNotIn("./examples/plugins", (root / ".agents/plugins/marketplace.json").read_text())
             self.assertEqual(live.read_text(), "Produktionsanweisung")
             self.assertTrue(docs[0].read_text().startswith("Eigene Anweisung\n"))
             tool.unlink()

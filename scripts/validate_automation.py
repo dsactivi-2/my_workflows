@@ -12,7 +12,7 @@ def check(command, paths):
 
 def main():
     files = [Path(s) for s in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0") if s]
-    workflows = [p for p in files if p.suffix in {".yml", ".yaml"} and (
+    workflows = [p for p in files if p.name not in {"action.yml", "action.yaml"} and p.suffix in {".yml", ".yaml"} and (
         len(p.parts) == 1 or p.parts[:2] == (".github", "workflows") or p.parts[0] in {"examples", "repo-kit"}
     )]
     actions = [p for p in files if p.name in {"action.yml", "action.yaml"}]
