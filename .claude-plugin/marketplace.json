@@ -1,0 +1,12 @@
+{
+  "name": "ds-workflows-catalog",
+  "owner": {
+    "name": "dsactivi-2"
+  },
+  "plugins": [
+    {
+      "name": "ds-workflows",
+      "source": "./plugins/ds-workflows"
+    }
+  ]
+}

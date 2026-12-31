@@ -36,10 +36,12 @@ jobs:
           persist-credentials: false
 
       - name: Prompt-Diff erstellen
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git fetch --quiet origin "${{ github.event.pull_request.base.ref }}"
-          git diff "origin/${{ github.event.pull_request.base.ref }}...HEAD" \
+          git cat-file -e "$BASE_SHA^{commit}"
+          git diff "$BASE_SHA...HEAD" \
             -- 'agent/src/**/prompts.py' 'agent/src/**/prompts/**' 'docs/agent-pack/**' 'docs/testing/**' \
             > "$RUNNER_TEMP/prompt-diff.patch"
           echo "Prompt-Diff: $(wc -c < "$RUNNER_TEMP/prompt-diff.patch") Bytes"

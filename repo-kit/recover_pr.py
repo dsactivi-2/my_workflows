@@ -25,7 +25,7 @@ def main():
     repo = os.environ["GITHUB_REPOSITORY"]
     mode = os.getenv("FAILURE_POLICY") or "repair-open"
     if mode not in {"repair-open", "repair-close"}:
-        raise ValueError("Unbekannte PR_FAILURE_POLICY")
+        raise ValueError("Unbekannte FAILURE_POLICY")
     if run["event"] != "pull_request" or run["conclusion"] != "failure" or run["head_repository"]["full_name"] != repo:
         print("Ereignis außerhalb des eigenen PR-Workflows.")
         return

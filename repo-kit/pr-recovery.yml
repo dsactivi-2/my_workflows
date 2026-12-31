@@ -25,7 +25,11 @@ jobs:
       - run: |
           python3 -m venv "$RUNNER_TEMP/formatter"
           "$RUNNER_TEMP/formatter/bin/pip" install 'ruff==0.17.8'
-      - run: python3 .github/automation/recover_pr.py
+      - name: Wiederherstellung aus dem vertrauenswürdigen Checkout starten
+        run: |
+          helper=.github/automation/recover_pr.py
+          if [[ ! -f "$helper" ]]; then helper=repo-kit/recover_pr.py; fi
+          python3 "$helper"
         env:
           GH_TOKEN: ${{ github.token }}
           PR_REPAIR_TOKEN: ${{ secrets.PR_REPAIR_TOKEN }}

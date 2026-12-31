@@ -1,0 +1,16 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "minimumReleaseAge": "7 days",
+  "automerge": false,
+  "github-actions": {
+    "managerFilePatterns": [
+      "/^\\w[\\w-]*\\.ya?ml$/",
+      "/^repo-kit/.*\\.ya?ml$/",
+      "/^examples/.*\\.ya?ml$/"
+    ]
+  }
+}

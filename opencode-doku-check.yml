@@ -43,11 +43,13 @@ jobs:
           persist-credentials: false
 
       - name: Diff und geänderte Dateien ermitteln
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          git fetch --quiet origin "${{ github.event.pull_request.base.ref }}"
-          git diff --name-only "origin/${{ github.event.pull_request.base.ref }}...HEAD" > "$RUNNER_TEMP/changed-files.txt"
-          git diff "origin/${{ github.event.pull_request.base.ref }}...HEAD" > "$RUNNER_TEMP/diff.patch"
+          git cat-file -e "$BASE_SHA^{commit}"
+          git diff --name-only "$BASE_SHA...HEAD" > "$RUNNER_TEMP/changed-files.txt"
+          git diff "$BASE_SHA...HEAD" > "$RUNNER_TEMP/diff.patch"
           echo "Geänderte Dateien: $(wc -l < "$RUNNER_TEMP/changed-files.txt")"
           cat "$RUNNER_TEMP/changed-files.txt"
           if [ ! -s "$RUNNER_TEMP/diff.patch" ]; then

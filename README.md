@@ -81,3 +81,59 @@ Die gewünschte `.yml`-Datei in das Ziel-Repo unter `.github/workflows/` kopiere
 ## Repo-Wizard
 
 Der Ordner [repo-kit](repo-kit) enthält die versionierten Vorlagen für den Repo-Wizard aus DS-Scripts. Der Projektcheck läuft bei jedem PR und bei Änderungen an main. Der Fehlerworkflow bearbeitet eigene PRs anhand ihrer geprüften Commit-ID. Mit PR_REPAIR_TOKEN kann er Python-Formatierung reparieren. Sonst startet er fehlgeschlagene Jobs einmal neu. PR_FAILURE_POLICY steuert, ob er nach erneutem Fehler kommentiert oder zusätzlich schließt.
+
+## Agenten-Hub und Übergabe
+
+Das [Inventar](HUB.md) beschreibt Triage, Coding, Review, Tests und Dokumentation. Die [Aufrufvorlage](examples/pull-request.yml) bindet den gemeinsamen PR-Workflow in einem Zielrepository ein. Die Einzelvorlagen im Hauptverzeichnis und die Repo-Wizard-Vorlagen unter repo-kit bleiben separat verwendbar. Die Wizards, ZIP-Pakete und die Übergabenotiz liegen in [DS-Scripts](https://github.com/dsactivi-2/DS-Scripts/blob/main/docs/wizard-status.md).
+
+<!-- repo-inventar:start -->
+## Inventar aus Git
+
+- `.github/workflows/inventory.yml`
+- `.github/workflows/pr.yml`
+- `.github/workflows/project-verification.yml`
+- `agents/coder/run.sh`
+- `agents/docs/action.yml`
+- `agents/docs/run.sh`
+- `agents/review/action.yml`
+- `agents/review/model-review.sh`
+- `agents/review/model_review.py`
+- `agents/review/run.sh`
+- `agents/test/action.yml`
+- `agents/test/run.sh`
+- `agents/triage/run.py`
+- `airtable-schema-drift.yml`
+- `backlog-status-report.yml`
+- `branch-cleanup.yml`
+- `changelog-generator.yml`
+- `commit-message-lint.yml`
+- `dashboard-preview.yml`
+- `examples/pull-request.yml`
+- `label-auto-apply.yml`
+- `n8n-drift-check.yml`
+- `opencode-doku-check.yml`
+- `opencode-issue-decompose.yml`
+- `opencode-issue-triage.yml`
+- `opencode-post-merge-doku.yml`
+- `opencode-pr-summary.yml`
+- `opencode-prompt-review.yml`
+- `opencode-review.yml`
+- `opencode-tool-contract-check.yml`
+- `plugins/ds-workflows/.claude-plugin/plugin.json`
+- `plugins/ds-workflows/.codex-plugin/plugin.json`
+- `plugins/ds-workflows/scripts/check.sh`
+- `plugins/ds-workflows/skills/ds-workflows/SKILL.md`
+- `prompt-length-monitor.yml`
+- `repo-kit/pr-recovery.yml`
+- `repo-kit/project-check.yml`
+- `repo-kit/recover_pr.py`
+- `scripts/requirements.txt`
+- `scripts/sync_repo.py`
+- `scripts/validate_automation.py`
+- `stale-pr-reminder.yml`
+- `test-coverage-comment.yml`
+- `tests/test_coder_publication.py`
+- `tests/test_inventory.py`
+- `tests/test_pr_recovery.py`
+- `tests/test_workflow_selection.py`
+<!-- repo-inventar:ende -->
