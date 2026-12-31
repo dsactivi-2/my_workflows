@@ -26,7 +26,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: git cat-file -e "$BASE^{commit}"
       - name: Statisches Code- und Workflow-Review
-        uses: dsactivi-2/my_workflows/agents/review@94da86a4142644ce2307c4f56a0e4240912d9f18
+        uses: dsactivi-2/my_workflows/agents/review@96a3a2766731bfd360d868c93b5947b214d3d4cd
         with:
           base: ${{ github.event.pull_request.base.sha }}
           model: ${{ inputs.review-model }}
