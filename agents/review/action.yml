@@ -22,5 +22,7 @@ runs:
       env:
         BASE: ${{ inputs.base }}
         REVIEW_MODEL: ${{ inputs.model }}
-        GH_TOKEN: ${{ inputs.token || github.token }}
-      run: python3 "$GITHUB_ACTION_PATH/model_review.py"
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        : "${GH_TOKEN:?Modellreview benötigt ein explizites Token mit models:read}"
+        python3 "$GITHUB_ACTION_PATH/model_review.py"

@@ -28,15 +28,14 @@ def main():
     args = parser.parse_args()
     files = sorted(Path(s) for s in subprocess.check_output(
         ["git", "ls-files", "-z"]).decode().split("\0") if s and Path(s).is_file() and not Path(s).is_symlink())
-    entries = [f"- `{p}`" for p in files if p.suffix in {".sh", ".py", ".js", ".yml", ".yaml"}
-               or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}
-               or (p.parts[0] == "plugins" and p.suffix == ".md" and {"agents", "knowledge"} & set(p.parts))]
     def policy(p):
         return p.suffix.lower() == ".md" and (
             p.stem.lower() in {"policy", "policies", "security"} or "policies" in p.parts)
     targets = {p for p in files if len(p.parts) == 1 and (p.name in {"README.md", "AGENTS.md", "CLAUDE.md"} or policy(p))}
     targets.update(p for p in files if p.parts[0] == "policies" and policy(p))
-    entries.extend(f"- `{p}`" for p in files if policy(p))
+    entries = [f"- `{p}`" for p in files if policy(p) or p.suffix in {".sh", ".py", ".js", ".yml", ".yaml"}
+               or p.name in {"SKILL.md", "plugin.json", "Dockerfile", "requirements.txt"}
+               or (p.parts[0] == "plugins" and p.suffix == ".md" and {"agents", "knowledge"} & set(p.parts))]
     outputs = {}
     manifests = [p for p in files if len(p.parts) == 4 and p.parts[0] == "plugins" and p.parts[2:] == (".codex-plugin", "plugin.json")]
     for p in manifests:

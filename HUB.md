@@ -42,3 +42,5 @@ Im Projekt die Actions-Variable `PR_REVIEW_MODEL` auf eine für den Account frei
 | Hub-Kompatibilität | [Plugin und Shell-Befehle](docs/projektpruefung.md) |
 
 [Automatischer Inventarabgleich](docs/sync-repo.md)
+
+Beim optionalen Modellreview PR_REVIEW_MODEL und ein eigenes Secret PR_REVIEW_TOKEN mit models:read im aufrufenden Projekt setzen. Fehlt das Token bei gesetztem Modell, bricht die Prüfung mit Diagnose ab.

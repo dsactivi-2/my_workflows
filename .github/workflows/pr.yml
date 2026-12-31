@@ -1,13 +1,16 @@
 name: Gemeinsame PR-Prüfung
 on:
   workflow_call:
+    secrets:
+      review-token:
+        required: false
+        description: Token mit models:read für das optionale Modellreview
     inputs:
       review-model:
         type: string
         default: ''
 permissions:
   contents: read
-  models: read
 jobs:
   verify:
     name: Review, Tests und Dokumentation
@@ -27,7 +30,7 @@ jobs:
         with:
           base: ${{ github.event.pull_request.base.sha }}
           model: ${{ inputs.review-model }}
-          token: ${{ github.token }}
+          token: ${{ secrets.review-token }}
       - name: Projekt vorbereiten
         shell: bash
         run: if [[ -f ci/setup.sh ]]; then bash ci/setup.sh; fi

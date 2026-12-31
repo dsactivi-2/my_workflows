@@ -12,9 +12,14 @@ def check(command, paths):
 
 def main():
     files = [Path(s) for s in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0") if s]
-    workflows = [p for p in files if p.name not in {"action.yml", "action.yaml"} and p.suffix in {".yml", ".yaml"} and (
-        len(p.parts) == 1 or p.parts[:2] == (".github", "workflows") or p.parts[0] in {"examples", "repo-kit"}
-    )]
+    index = Path("scripts/workflow-templates.txt")
+    templates = {Path(line) for line in index.read_text().splitlines() if line} if index in files else set()
+    missing = templates.difference(files)
+    if missing:
+        sys.exit(f"Workflow-Vorlagen fehlen im Git-Index: {sorted(map(str, missing))}")
+    workflows = [p for p in files if p.suffix in {".yml", ".yaml"}
+                 and p.name not in {"action.yml", "action.yaml"}
+                 and (p.parent == Path(".github/workflows") or p in templates)]
     actions = [p for p in files if p.name in {"action.yml", "action.yaml"}]
     check(["check-jsonschema", "--builtin-schema", "vendor.github-workflows"], workflows)
     check(["check-jsonschema", "--builtin-schema", "vendor.github-actions"], actions)

@@ -2,9 +2,10 @@ name: PR-Prüfung
 on: pull_request
 permissions:
   contents: read
-  models: read
 jobs:
   check:
     uses: dsactivi-2/my_workflows/.github/workflows/pr.yml@028b647a883da1ab480eca9ae9eb7a2787effd39
     with:
       review-model: ${{ vars.PR_REVIEW_MODEL }}
+    secrets:
+      review-token: ${{ secrets.PR_REVIEW_TOKEN }}

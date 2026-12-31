@@ -54,4 +54,5 @@ In der Projektwurzel `bash plugins/ds-workflows/scripts/check.sh` ausführen. Be
 - `tests/test_coder_publication.py`
 - `tests/test_inventory.py`
 - `tests/test_pr_recovery.py`
+- `tests/test_workflow_selection.py`
 <!-- repo-inventar:ende -->

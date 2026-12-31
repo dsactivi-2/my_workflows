@@ -22,6 +22,9 @@ class Inventory(unittest.TestCase):
             (root / "policies").mkdir()
             policy = root / "policies/betrieb.md"
             policy.write_text("Fachliche Regel")
+            plugin_policy = next((root / "plugins").iterdir()) / "knowledge/security.md"
+            plugin_policy.parent.mkdir(exist_ok=True)
+            plugin_policy.write_text("Plugin-Regel")
             # A copied plugin may reuse a real plugin name and manifest layout.
             copied = root / "examples/plugins"
             shutil.copytree(root / "plugins", copied)
@@ -39,6 +42,7 @@ class Inventory(unittest.TestCase):
             docs = [root / "AGENTS.md", root / "CLAUDE.md", *root.glob("plugins/*/skills/*/SKILL.md")]
             for page in docs:
                 self.assertIn("neu.sh", page.read_text())
+                self.assertEqual(page.read_text().count(f"- `{plugin_policy.relative_to(root)}`"), 1)
             for page in [root / "README.md", policy, *root.glob("plugins/*/agents/*.md")]:
                 self.assertIn("neu.sh", page.read_text())
             for nested_skill in copied.glob("*/skills/*/SKILL.md"):

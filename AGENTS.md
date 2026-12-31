@@ -55,4 +55,5 @@ Vor dem Merge `bash plugins/ds-workflows/scripts/check.sh` ausführen. Vorausset
 - `tests/test_coder_publication.py`
 - `tests/test_inventory.py`
 - `tests/test_pr_recovery.py`
+- `tests/test_workflow_selection.py`
 <!-- repo-inventar:ende -->

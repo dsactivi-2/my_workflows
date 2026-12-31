@@ -135,4 +135,5 @@ Das [Inventar](HUB.md) beschreibt Triage, Coding, Review, Tests und Dokumentatio
 - `tests/test_coder_publication.py`
 - `tests/test_inventory.py`
 - `tests/test_pr_recovery.py`
+- `tests/test_workflow_selection.py`
 <!-- repo-inventar:ende -->

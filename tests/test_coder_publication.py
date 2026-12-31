@@ -32,3 +32,7 @@ class Publication(unittest.TestCase):
             tree = subprocess.check_output(["git", "--git-dir", remote, "ls-tree", "--name-only", "agent/issue-1"], text=True)
             self.assertEqual(tree.splitlines(), ["feature.py"])
             self.assertIn("--add-label in-progress", trace.read_text())
+            self.assertNotIn("--remove-label in-progress", trace.read_text())
+            git("reset", "--hard", "HEAD")
+            subprocess.run(["bash", SCRIPT, "2"], cwd=repo, env=env, check=True)
+            self.assertIn("issue edit 2 --remove-label in-progress", trace.read_text())

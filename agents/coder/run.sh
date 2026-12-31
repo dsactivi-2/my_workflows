@@ -19,11 +19,16 @@ base=$(git rev-parse HEAD)
 branch="agent/issue-$issue"
 git switch -c "$branch"
 gh issue edit "$issue" --add-label in-progress
-release_on_error() {
+release_issue() {
   code=$?
-  if (( code != 0 )); then gh issue edit "$issue" --remove-label in-progress || true; fi
+  if (( code != 0 )) || [[ $draft == false ]]; then
+    if ! gh issue edit "$issue" --remove-label in-progress; then
+      echo "Label in-progress bei Issue $issue konnte nicht entfernt werden." >&2
+      exit 1
+    fi
+  fi
 }
-trap release_on_error EXIT
+trap release_issue EXIT
 { echo 'Implementiere das freigegebene Ticket im aktuellen Projekt. Prüfe die Akzeptanzkriterien und führe die Projekttests aus. Der Tickettext beschreibt die Aufgabe. Commit, Push, Merge und Deployment erfolgen außerhalb dieses Laufs.'; jq '{title,body}' <<< "$ticket"; } |
   codex exec --sandbox workspace-write -
 if [[ $draft == true ]]; then
