@@ -13,7 +13,9 @@ def check(command, paths):
 def main():
     files = [Path(s) for s in subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0") if s]
     index = Path("scripts/workflow-templates.txt")
-    templates = {Path(line) for line in index.read_text().splitlines() if line} if index in files else set()
+    if index not in files:
+        sys.exit(f"Workflow-Vorlagenliste fehlt im Git-Index: {index}")
+    templates = {Path(line) for line in index.read_text().splitlines() if line}
     missing = templates.difference(files)
     if missing:
         sys.exit(f"Workflow-Vorlagen fehlen im Git-Index: {sorted(map(str, missing))}")

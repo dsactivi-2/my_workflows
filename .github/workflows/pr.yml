@@ -22,6 +22,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: PR-Basis prüfen
+        id: base
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: git cat-file -e "$BASE^{commit}"
@@ -32,9 +33,12 @@ jobs:
           model: ${{ inputs.review-model }}
           token: ${{ secrets.review-token }}
       - name: Projekt vorbereiten
+        id: setup
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
         shell: bash
         run: if [[ -f ci/setup.sh ]]; then bash ci/setup.sh; fi
       - name: Projekttests
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         uses: dsactivi-2/my_workflows/agents/test@94da86a4142644ce2307c4f56a0e4240912d9f18
         with:
           command: bash ci/test.sh

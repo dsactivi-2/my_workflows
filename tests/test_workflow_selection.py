@@ -32,3 +32,8 @@ main()"""
             self.assertIn(action, output)
             self.assertNotIn(".pre-commit", output)
             self.assertNotIn("examples/config.yml", output)
+
+            subprocess.run(["git", "rm", "--cached", "scripts/workflow-templates.txt"], cwd=root, check=True)
+            result = subprocess.run([sys.executable, script], cwd=root, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Workflow-Vorlagenliste fehlt im Git-Index", result.stderr)

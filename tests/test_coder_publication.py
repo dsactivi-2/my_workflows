@@ -33,6 +33,12 @@ class Publication(unittest.TestCase):
             self.assertEqual(tree.splitlines(), ["feature.py"])
             self.assertIn("--add-label in-progress", trace.read_text())
             self.assertNotIn("--remove-label in-progress", trace.read_text())
-            git("reset", "--hard", "HEAD")
-            subprocess.run(["bash", SCRIPT, "2"], cwd=repo, env=env, check=True)
+            # Issue 2 starts from the original base in its own clean checkout.
+            second = root / "second"
+            git("worktree", "add", "--detach", str(second), "HEAD^")
+            subprocess.run(["bash", SCRIPT, "2"], cwd=second, env=env, check=True)
+            refs = git("ls-remote", "--heads", "origin", "refs/heads/agent/issue-2")
+            self.assertEqual(refs, "")
+            self.assertEqual((second / "feature.py").read_text(), "ok\n")
+            self.assertEqual(trace.read_text().count("pr create"), 1)
             self.assertIn("issue edit 2 --remove-label in-progress", trace.read_text())
