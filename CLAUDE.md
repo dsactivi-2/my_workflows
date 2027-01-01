@@ -12,6 +12,7 @@ Vor dem Merge `bash plugins/ds-workflows/scripts/check.sh` ausführen. Vorausset
 - `.github/workflows/pr.yml`
 - `.github/workflows/project-verification.yml`
 - `agents/coder/run.sh`
+- `agents/dispatcher/dispatch.py`
 - `agents/docs/action.yml`
 - `agents/docs/run.sh`
 - `agents/review/action.yml`
@@ -26,6 +27,7 @@ Vor dem Merge `bash plugins/ds-workflows/scripts/check.sh` ausführen. Vorausset
 - `branch-cleanup.yml`
 - `changelog-generator.yml`
 - `commit-message-lint.yml`
+- `config/labels.yml`
 - `dashboard-preview.yml`
 - `examples/pull-request.yml`
 - `label-auto-apply.yml`
@@ -47,12 +49,15 @@ Vor dem Merge `bash plugins/ds-workflows/scripts/check.sh` ausführen. Vorausset
 - `repo-kit/project-check.yml`
 - `repo-kit/recover_pr.py`
 - `scripts/requirements.txt`
+- `scripts/setup_labels.py`
 - `scripts/sync_repo.py`
 - `scripts/validate_automation.py`
 - `stale-pr-reminder.yml`
 - `test-coverage-comment.yml`
 - `tests/test_coder_publication.py`
+- `tests/test_dispatcher.py`
 - `tests/test_inventory.py`
+- `tests/test_labels.py`
 - `tests/test_pr_recovery.py`
 - `tests/test_workflow_selection.py`
 <!-- repo-inventar:ende -->

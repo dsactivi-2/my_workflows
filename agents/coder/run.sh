@@ -4,7 +4,8 @@ issue=${1:?Issue-Nummer angeben}
 [[ $issue =~ ^[0-9]+$ ]]
 [[ -z $(git status --porcelain) ]] || { echo 'Ein sauberer Checkout wird benötigt.' >&2; exit 1; }
 ticket=$(gh issue view "$issue" --json state,title,body,labels)
-jq -e '.state=="OPEN" and ([.labels[].name] | index("agent:ready") != null and index("blocked")==null and index("in-progress")==null)' <<< "$ticket" >/dev/null
+jq -e '.state=="OPEN" and ([.labels[].name] | index("agent:ready") != null and index("agent:stop")==null and index("human-required")==null and index("blocked")==null and index("in-progress")==null)' <<< "$ticket" >/dev/null
+jq -e '[.labels[].name | ascii_downcase | select(test("^(prio:)?p[0-3]$")) | .[-1:]] | unique | length <= 1' <<< "$ticket" >/dev/null
 draft=false
 allowed=()
 if (( $# > 1 )); then
@@ -43,7 +44,7 @@ if [[ $draft == true ]]; then
   done
   git add -- "${allowed[@]}"
   git diff --cached --check -- "${allowed[@]}"
-  git commit --only -m "Implement issue #$issue" -- "${allowed[@]}"
+  git commit --only -m "feat: implement issue #$issue" -- "${allowed[@]}"
   git push -u origin "agent/issue-$issue"
   gh pr create --draft --title "$(jq -r .title <<< "$ticket")" --body "Closes #$issue"
 fi

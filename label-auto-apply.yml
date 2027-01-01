@@ -15,7 +15,7 @@ jobs:
     if: >-
       !github.event.issue.pull_request &&
       github.event.comment.user.login == 'dsactivi-2' &&
-      contains(github.event.comment.body, 'bestätige')
+      github.event.comment.body == 'bestätige'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -31,7 +31,7 @@ jobs:
 
           # Letzten Triage-Kommentar finden (enthält "## Issue-Triage")
           triage_body=$(gh api "repos/$GH_REPO/issues/$ISSUE_NR/comments" \
-            --jq '[.[] | select(.body | contains("## Issue-Triage"))] | last | .body // ""')
+            --jq '[.[] | select(.user.login == "github-actions[bot]") | select(.body | contains("## Issue-Triage"))] | last | .body // ""')
 
           if [ -z "$triage_body" ]; then
             echo "Kein Triage-Kommentar gefunden."
@@ -47,7 +47,7 @@ jobs:
             grep -v '^\|---' | \
             sed 's/|//g' | \
             awk '{print $1}' | \
-            grep -E '^(area:|type:|prio:|owner:|stage:|Backlog|blocked|security|ebene:)' | \
+            awk '/^(prio:p[0-3]|(area|type|owner|stage|ebene):[a-zA-Z0-9_-]+|security)$/' | \
             sort -u)
 
           if [ -z "$labels" ]; then
@@ -62,6 +62,8 @@ jobs:
           # Vorhandene Labels lesen
           bestehend=$(gh api "repos/$GH_REPO/issues/$ISSUE_NR" --jq '[.labels[].name] | join(",")')
 
+          priorities=$(printf '%s\n' "$labels" "${bestehend//,/$'\n'}" | awk '/^(prio:)?[Pp][0-3]$/ {print substr($0,length($0))}' | sort -u | wc -l)
+          if (( priorities > 1 )); then echo "Prioritätskonflikt"; exit 1; fi
           # Alle vorgeschlagenen Labels auf einmal setzen
           label_args=()
           while IFS= read -r label; do

@@ -76,7 +76,7 @@ jobs:
           - **security:** Bei Sicherheitsrelevanz
 
           Regeln:
-          - Genau ein owner, genau ein type, genau ein prio, mindestens ein area.
+          - Nur prio:p0 bis prio:p3 für Prioritäten. Keine Freigabe-, Stopp- oder Agentenlabels. Genau ein owner, genau ein type, genau ein prio, mindestens ein area.
           - Wenn das Issue sofort starten soll (kein Backlog-Label), startet OpenCode automatisch.
           - Wenn es warten soll: Backlog-Stufe vorschlagen (N+1 der höchsten oder passend einsortieren).
           - owner:opencode für technische Aufgaben, owner:denis für Entscheidungen/Geschäftsregeln.
