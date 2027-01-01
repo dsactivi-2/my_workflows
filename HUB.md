@@ -2,11 +2,22 @@
 
 Jedes Projekt kann dieselbe PR-Prüfung aufrufen und seine eigenen Installations-, Test- und Dokumentationsbefehle angeben. Der zentrale Workflow läuft unter dem GitHub-Token des aufrufenden Projekts mit Leserechten.
 
+## Manueller Codex-Pilot
+
+[Einrichtung, Befehle, Rechte und Rücknahme](docs/agent-runner.md). Die aktive ai-dispatcher.yml und die Vorlage in repo-kit müssen identisch bleiben. Beide verwenden eine geprüfte Revision der zentralen Steuerung. Die Codex Action arbeitet getrennt vom Veröffentlichungsjob. Der lokale CLI-Coder bleibt ein eigener, manuell zu startender Einstieg.
+
+```bash
+python scripts/setup_labels.py --repo dsactivi-2/my_workflows
+python scripts/setup_labels.py --repo dsactivi-2/my_workflows --apply
+```
+
+Der erste Befehl zeigt nur die Änderungen. Der zweite gleicht die verwalteten Labels ab. Die API erhält keine Löschaufträge. Bei widersprüchlichen Prioritäten den Konflikt manuell klären.
+
 ## Inventar
 
 | Rolle | Einstieg | Wann und mit welchem Ergebnis |
 |---|---|---|
-| Triage | [run.py](agents/triage/run.py) | Im Ziel-Checkout starten. Liest alle offenen Issues mit dem Freigabelabel `agent:ready`, überspringt `blocked` und `in-progress` und sortiert nach P0 bis P3, dann nach Alter. |
+| Triage | [run.py](agents/triage/run.py) | Im Ziel-Checkout starten. Liest alle offenen Issues mit dem Freigabelabel `agent:ready`, überspringt `blocked` und `in-progress` und sortiert nach prio:p0 bis prio:p3 (auch P0 bis P3), dann nach Alter. |
 | Coding | [run.sh](agents/coder/run.sh) | Im sauberen Ziel-Checkout vom gewünschten Basisbranch aus mit einer freigegebenen Issue-Nummer aufrufen. Verwendet die angemeldete Codex-CLI und einen neuen Arbeitsbranch. Mit `--draft-pr DATEI ...` und explizit freigegebenen Einzeldateien werden die Änderungen eingecheckt, gepusht und ein Entwurfs-PR eröffnet. Benötigt git, gh, jq und für den PR-Pfad entsprechende Schreibrechte. |
 | Review | [run.sh](agents/review/run.sh) | Automatisches statisches Review im PR. Prüft geänderte Zeilen, Python-Namensfehler und GitHub-Workflowdefinitionen gegen das GitHub-Workflow-Schema. Für ein zusätzliches inhaltliches Review gibt es [model-review.sh](agents/review/model-review.sh) im angemeldeten Codex-Client. |
 | Test | [run.sh](agents/test/run.sh) | Führt den Testbefehl des Zielprojekts aus und übernimmt dessen Fehlerstatus. Ein Projekt sollte einen Befehl wählen, der auch bei fehlenden oder übersprungenen Pflichtprüfungen fehlschlägt. |

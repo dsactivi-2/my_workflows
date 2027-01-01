@@ -20,3 +20,4 @@ repo-kit/pr-recovery.yml
 repo-kit/project-check.yml
 stale-pr-reminder.yml
 test-coverage-comment.yml
+repo-kit/ai-dispatcher.yml

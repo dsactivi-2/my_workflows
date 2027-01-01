@@ -1,0 +1,27 @@
+{
+  "labels": {
+    "prio:p0": ["B60205", "P0 · Grundlagen"],
+    "prio:p1": ["D93F0B", "P1 · Hoch"],
+    "prio:p2": ["FBF1A0", "P2 · Geplant"],
+    "prio:p3": ["C5DEF5", "P3 · Später"],
+    "agent:planning": ["D4C5F9", "Planung"],
+    "agent:ready": ["0E8A16", "Freigabe durch den Eigentümer"],
+    "in-progress": ["1D76DB", "Aufgabe reserviert"],
+    "agent:testing": ["FBCA04", "Draft wartet auf Prüfergebnisse"],
+    "agent:review": ["5319E7", "Unabhängige Prüfung"],
+    "agent:approval": ["BFDADC", "Menschliche Freigabe ausstehend"],
+    "agent:repair": ["D93F0B", "Korrektur erforderlich"],
+    "agent:stop": ["B60205", "Ausführung gesperrt"],
+    "blocked": ["B60205", "Voraussetzung fehlt"],
+    "human-required": ["E99695", "Manuelle Klärung erforderlich"]
+  },
+  "transitions": {
+    "agent:planning": ["agent:ready"],
+    "agent:ready": ["in-progress"],
+    "in-progress": ["agent:testing", "human-required"],
+    "agent:testing": ["agent:review", "agent:repair"],
+    "agent:repair": ["agent:testing"],
+    "agent:review": ["agent:approval", "agent:repair"],
+    "agent:approval": ["agent:repair"]
+  }
+}

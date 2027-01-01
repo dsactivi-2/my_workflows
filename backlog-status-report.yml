@@ -54,7 +54,7 @@ jobs:
           echo "| Priorität | Anzahl |" >> "$RUNNER_TEMP/bericht.md"
           echo "|---|---|" >> "$RUNNER_TEMP/bericht.md"
           for prio in "prio:p0" "prio:p1" "prio:p2" "prio:p3"; do
-            n=$(gh issue list --state open --label "$prio" --json number --jq 'length')
+            n=$(gh issue list --state open --limit 1000 --json labels | jq --arg p "$prio" '[.[] | select(any(.labels[]; (.name | ascii_downcase) as $n | $n == $p or $n == $p[5:]))] | length')
             echo "| $prio | $n |" >> "$RUNNER_TEMP/bericht.md"
           done
           echo "" >> "$RUNNER_TEMP/bericht.md"
