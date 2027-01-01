@@ -44,3 +44,7 @@ Im Projekt die Actions-Variable `PR_REVIEW_MODEL` auf eine für den Account frei
 [Automatischer Inventarabgleich](docs/sync-repo.md)
 
 Beim optionalen Modellreview PR_REVIEW_MODEL und ein eigenes Secret PR_REVIEW_TOKEN mit models:read im aufrufenden Projekt setzen. Fehlt das Token bei gesetztem Modell, bricht die Prüfung mit Diagnose ab.
+
+## Branch-Schutz im Hub
+
+[Gesamtprüfung und Umstellung des Rulesets](docs/branchschutz.md) gelten für den Hub selbst. Der wiederverwendbare PR-Workflow bleibt unverändert.
