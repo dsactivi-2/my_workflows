@@ -2,6 +2,17 @@
 
 Jedes Projekt kann dieselbe PR-Prüfung aufrufen und seine eigenen Installations-, Test- und Dokumentationsbefehle angeben. Der zentrale Workflow läuft unter dem GitHub-Token des aufrufenden Projekts mit Leserechten.
 
+## Manueller Codex-Pilot
+
+[Einrichtung, Befehle, Rechte und Rücknahme](docs/agent-runner.md). Die aktive ai-dispatcher.yml und die Vorlage in repo-kit müssen identisch bleiben. Beide verwenden eine geprüfte Revision der zentralen Steuerung. Die Codex Action arbeitet getrennt vom Veröffentlichungsjob. Der lokale CLI-Coder bleibt ein eigener, manuell zu startender Einstieg.
+
+```bash
+python scripts/setup_labels.py --repo dsactivi-2/my_workflows
+python scripts/setup_labels.py --repo dsactivi-2/my_workflows --apply
+```
+
+Der erste Befehl zeigt nur die Änderungen. Der zweite gleicht die verwalteten Labels ab. Die API erhält keine Löschaufträge. Bei widersprüchlichen Prioritäten den Konflikt manuell klären.
+
 ## Inventar
 
 | Rolle | Einstieg | Wann und mit welchem Ergebnis |
@@ -44,14 +55,3 @@ Im Projekt die Actions-Variable `PR_REVIEW_MODEL` auf eine für den Account frei
 [Automatischer Inventarabgleich](docs/sync-repo.md)
 
 Beim optionalen Modellreview PR_REVIEW_MODEL und ein eigenes Secret PR_REVIEW_TOKEN mit models:read im aufrufenden Projekt setzen. Fehlt das Token bei gesetztem Modell, bricht die Prüfung mit Diagnose ab.
-
-## Manueller Codex-Pilot
-
-[Einrichtung, Befehle, Rechte und Rücknahme](docs/agent-runner.md). Die aktive ai-dispatcher.yml und die Vorlage in repo-kit müssen identisch bleiben. Beide verwenden eine geprüfte Revision der zentralen Steuerung. Die Codex Action arbeitet getrennt vom Veröffentlichungsjob. Der lokale CLI-Coder bleibt ein eigener, manuell zu startender Einstieg.
-
-```bash
-python scripts/setup_labels.py --repo dsactivi-2/my_workflows
-python scripts/setup_labels.py --repo dsactivi-2/my_workflows --apply
-```
-
-Der erste Befehl zeigt nur die Änderungen. Der zweite gleicht die verwalteten Labels ab. Die API erhält keine Löschaufträge. Bei widersprüchlichen Prioritäten den Konflikt manuell klären.
