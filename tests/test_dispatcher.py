@@ -94,3 +94,34 @@ class Dispatcher(unittest.TestCase):
                      "src/.env.py", "scripts/setup_labels.py", "docs/AGENTS.md", "tests/test.py"):
             with self.assertRaises(ValueError):
                 d.validate({path: "x"})
+
+    def test_disabled_and_status(self):
+        with patch.dict(os.environ, DS_ENABLED="false"):
+            self.task.start()
+            self.task.control("status")
+        self.assertEqual(self.writes, ["issues/42/comments"] * 2)
+
+    def test_changed_issue_and_pr_event(self):
+        self.event["issue"]["pull_request"] = {}
+        self.assertIsNone(d.command(self.event))
+        with patch.object(d, "api", return_value=dict(title="changed", body="", state="open", labels=[])):
+            with self.assertRaisesRegex(ValueError, "Auftrag"):
+                self.task.check()
+
+    def test_failure_requires_human(self):
+        self.task.start()
+        self.task.finish()
+        self.assertEqual(self.names, {"human-required"})
+        self.task.start()
+        self.assertNotIn("in-progress", self.names)
+
+    def test_template_and_guard(self):
+        root = Path(__file__).resolve().parents[1]
+        text = (root / ".github/workflows/ai-dispatcher.yml").read_text()
+        self.assertEqual(text, (root / "repo-kit/ai-dispatcher.yml").read_text())
+        self.assertIn("!github.event.issue.pull_request", text)
+        self.assertIn("github.actor == 'dsactivi-2'", text)
+        worker = text.split("  worker:\n")[1].split("  publish:\n")[0]
+        self.assertNotIn(": write", worker)
+        self.assertNotIn("PRIVATE_KEY", worker)
+        self.assertNotIn("pull_request.head", text)

@@ -89,6 +89,7 @@ Das [Inventar](HUB.md) beschreibt Triage, Coding, Review, Tests und Dokumentatio
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
+- `.github/workflows/ai-dispatcher.yml`
 - `.github/workflows/inventory.yml`
 - `.github/workflows/pr.yml`
 - `.github/workflows/project-verification.yml`
@@ -126,6 +127,7 @@ Das [Inventar](HUB.md) beschreibt Triage, Coding, Review, Tests und Dokumentatio
 - `plugins/ds-workflows/scripts/check.sh`
 - `plugins/ds-workflows/skills/ds-workflows/SKILL.md`
 - `prompt-length-monitor.yml`
+- `repo-kit/ai-dispatcher.yml`
 - `repo-kit/pr-recovery.yml`
 - `repo-kit/project-check.yml`
 - `repo-kit/recover_pr.py`

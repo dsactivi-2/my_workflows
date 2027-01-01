@@ -8,6 +8,7 @@ In der Projektwurzel `bash plugins/ds-workflows/scripts/check.sh` ausführen. Be
 <!-- repo-inventar:start -->
 ## Inventar aus Git
 
+- `.github/workflows/ai-dispatcher.yml`
 - `.github/workflows/inventory.yml`
 - `.github/workflows/pr.yml`
 - `.github/workflows/project-verification.yml`
@@ -45,6 +46,7 @@ In der Projektwurzel `bash plugins/ds-workflows/scripts/check.sh` ausführen. Be
 - `plugins/ds-workflows/scripts/check.sh`
 - `plugins/ds-workflows/skills/ds-workflows/SKILL.md`
 - `prompt-length-monitor.yml`
+- `repo-kit/ai-dispatcher.yml`
 - `repo-kit/pr-recovery.yml`
 - `repo-kit/project-check.yml`
 - `repo-kit/recover_pr.py`
